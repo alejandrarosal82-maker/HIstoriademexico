@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Historia de México – Interactivo (Primaria, TDAH)</title>
+  <meta name="description" content="Recursos interactivos y visuales de Historia de México para primaria con adecuaciones TDAH: línea del tiempo, quiz con imágenes, viñetas tipo cómic, pausas activas." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111735;
+      --card-2:#1b2350;
+      --text:#ecf1ff;
+      --muted:#b9c3ff;
+      --accent:#7aa2ff;
+      --ok:#32d583;
+      --bad:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #1c2a6b20, transparent 60%),
+                  radial-gradient(900px 500px at 120% 0%, #7aa2ff10, transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.25;
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, #0b1020ee, #0b1020cc 70%, transparent);
+      padding:12px 16px; border-bottom: 1px solid #2a3365;
+    }
+    .wrap{max-width:1100px;margin:auto;padding:18px}
+    h1{font-size:clamp(22px,3.4vw,36px);margin:8px 0 2px}
+    h2{font-size:clamp(18px,2.4vw,26px);margin:18px 0 10px}
+    p.lead{color:var(--muted);margin:0}
+    .grid{display:grid; gap:16px}
+    .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    .card{background:linear-gradient(180deg,var(--card),var(--card-2)); border:1px solid #2a3365; border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
+    .card h3{margin:.2rem 0 .6rem; font-size:20px}
+    .btn{appearance:none; border:1px solid #3a4794; background:#1b2350; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; box-shadow:var(--shadow); transition:transform .2s}
+    .btn:active{transform:scale(.96)}
+    .btn.ok{border-color:#1f8b5c; background:#0f2f27}
+    .btn.warn{border-color:#9b2b2b; background:#331616}
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .toolbar label{font-size:14px; color:var(--muted)}
+    .switch{position:relative; display:inline-block; width:48px; height:28px}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer; top:0; left:0; right:0; bottom:0; background:#23306e; border:1px solid #4452a8; transition:.2s; border-radius:20px}
+    .slider:before{content:""; position:absolute; height:22px; width:22px; left:2px; top:2px; background:white; border-radius:50%; transition:.2s}
+    .switch input:checked + .slider{background:#0d2a20; border-color:#1f8b5c}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+    .sr{position:absolute; left:-9999px}
+
+    .timeline{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; align-items:stretch}
+    .dropzone{border:2px dashed #4a59b4; border-radius:14px; min-height:120px; padding:12px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted)}
+    .tile{user-select:none; background:#0f173a; border:1px solid #3b4892; border-radius:12px; padding:10px; display:flex; gap:10px; align-items:center; cursor:grab; transition:transform .2s}
+    .tile:active{cursor:grabbing; transform:scale(1.05)}
+    .tile .emoji{font-size:26px}
+    .bank{display:flex; flex-wrap:wrap; gap:10px; min-height:54px}
+    .zone-title{font-size:14px; color:#9fb0ff; margin-bottom:6px}
+    .correct{outline:2px solid var(--ok)}
+    .wrong{outline:2px solid var(--bad)}
+
+    .quiz-q{font-size:18px; margin-top:6px}
+    .choices{display:grid; gap:10px; margin-top:8px}
+    .choice{padding:12px; background:#0f173a; border:2px solid #32408b; border-radius:12px; cursor:pointer; display:flex; gap:10px; align-items:center; transition:transform .2s}
+    .choice:hover{transform:scale(1.02)}
+    .choice[aria-checked="true"]{border-color:var(--ok)}
+    .progress{height:10px; background:#1a2350; border-radius:20px; overflow:hidden; border:1px solid #32408b}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg, #32d583, #7aa2ff)}
+
+    .comic{display:grid; grid-template-columns: 1fr; gap:12px}
+    .panel{background:#0f173a; border:1px solid #3b4892; border-radius:12px; padding:12px; display:grid; grid-template-columns: 60px 1fr; gap:12px; align-items:center}
+    .panel .pic{font-size:40px; text-align:center}
+
+    .pause{display:flex; gap:12px; align-items:center}
+    .timer{font-variant-numeric: tabular-nums; font-size:22px}
+
+    .bigtext body{font-size:20px}
+    .reduced *{transition: none !important; animation: none !important}
+
+    #medalList{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap}
+    .badge{padding:6px 10px; background:#1f2a60; border-radius:10px; border:1px solid #4452a8}
+
+    @media (max-width:760px){
+      .timeline{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="toolbar">
+        <h1>Historia de México – Interactivo (Primaria · TDAH)</h1>
+      </div>
+      <p class="lead">Bloques cortos · Visual · Movimiento · Retroalimentación inmediata</p>
+      <div class="toolbar" aria-label="Controles de accesibilidad">
+        <button class="btn" id="toggleFont">Aumentar texto</button>
+        <label class="switch" title="Reducir movimiento">
+          <span class="sr" id="reduceLabel">Reducir movimiento</span>
+          <input type="checkbox" id="reduceToggle" aria-labelledby="reduceLabel" />
+          <span class="slider"></span>
+        </label>
+        <button class="btn" id="musicToggle">Música ON</button>
+        <button class="btn" id="printBtn" title="Imprimir materiales">Imprimir</button>
+        <button class="btn" id="resetAll">Reiniciar todo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid cols-3" id="main">
+    <section class="card" aria-labelledby="t1">
+      <h2 id="t1">1) Línea del tiempo: arrastra y suelta</h2>
+      <p class="lead">Arrastra las tarjetas al orden correcto. Consejos: bloques de 5–7 min y refuerzo con palmada cuando acierten.</p>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr); gap:14px; margin-top:10px">
+        <div><div class="zone-title">(1) Culturas originarias</div><div class="dropzone" data-accept="prehispanico"></div></div>
+        <div><div class="zone-title">(2) Conquista / Virreinato</div><div class="dropzone" data-accept="virreinato"></div></div>
+        <div><div class="zone-title">(3) Independencia</div><div class="dropzone" data-accept="independencia"></div></div>
+        <div><div class="zone-title">(4) Reforma / Revolución</div><div class="dropzone" data-accept="revolucion"></div></div>
+      </div>
+      <h3 style="margin-top:12px">Banco de tarjetas</h3>
+      <div class="bank" id="bank"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="checkTimeline">Comprobar</button>
+        <button class="btn" id="mixTimeline">Mezclar</button>
+        <div id="tlResult" style="margin-left:8px; color:var(--muted)"></div>
+      </div>
+      <div id="medalList"></div>
+    </section>
+
+    <section class="card" aria-labelledby="t2">
+      <h2 id="t2">2) Mini-quiz visual</h2>
+      <div class="progress"><div class="bar" id="qBar"></div></div>
+      <div id="quiz"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="nextQ">Siguiente</button>
+        <button class="btn" id="restartQ">Reiniciar</button>
+        <div id="qMsg" style="margin-left:8px; color:var(--muted)"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t3">
+      <h2 id="t3">3) Historia en viñetas (modo cómic)</h2>
+      <div class="comic" id="comic"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="prevPanel">◀︎ Anterior</button>
+        <button class="btn" id="nextPanel">Siguiente ▶︎</button>
+        <button class="btn" id="shufflePanel">Aleatorio</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t4">
+      <h2 id="t4">4) Pausa activa y respiración</h2>
+      <div class="pause">
+        <button class="btn ok" id="startBreak">Pausa 30s</button>
+        <div class="timer" id="timer">00:30</div>
+        <button class="btn" id="breath">Respirar 4–4</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t5">
+      <h2 id="t5">5) Tarjetas de juego de roles (teatro corto)</h2>
+      <div id="roles" class="grid" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" id="newRoles">Nuevas tarjetas</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap" style="opacity:.7; padding-bottom:36px">
+    <small>Material didáctico libre de usar en aula. Adecuaciones: bloques breves, alta visibilidad, feedback inmediato, control de estímulos.</small>
+  </footer>
+
+  <audio id="ding" preload="auto"><source src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQAAAGF0cmlwbwAA" type="audio/mp3" /></audio>
+  <audio id="applause" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3f0fefc2b4.mp3?filename=applause-44774.mp3" preload="auto"></audio>
+  <audio id="wrong" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_b25fb9f205.mp3?filename=buzz-43734.mp3" preload="auto"></audio>
+  <audio id="bgm" src="https://cdn.pixabay.com/download/audio/2023/04/11/audio_3f59a2b05f.mp3?filename=happy-kids-143772.mp3" loop preload="auto"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    const toggleFont = document.getElementById('toggleFont');
+    const reduceToggle = document.getElementById('reduceToggle');
+    const printBtn = document.getElementById('printBtn');
+    const resetAll = document.getElementById('resetAll');
+    const musicToggle = document.getElementById('musicToggle');
+    const bgm = document.getElementById('bgm');
+
+    let big = false;
+    toggleFont.addEventListener('click', ()=>{
+      big = !big; document.documentElement.classList.toggle('bigtext', big);
+      toggleFont.textContent = big ? 'Texto normal' : 'Aumentar texto';
+    });
+    reduceToggle.addEventListener('change', ()=>{
+      document.documentElement.classList.toggle('reduced', reduceToggle.checked);
+    });
+    printBtn.addEventListener('click', ()=> window.print());
+    resetAll.addEventListener('click', ()=>{ localStorage.clear(); location.reload(); });
+    musicToggle.addEventListener('click', ()=>{
+      if(bgm.paused){ bgm.play(); musicToggle.textContent='Música OFF'; }
+      else{ bgm.pause(); musicToggle.textContent='Música ON'; }
+    });
+
+    const bank = document.getElementById('bank');
+    const dropzones = Array.from(document.querySelectorAll('.dropzone'));
+
+    const TL_CARDS = [
+      {id:'c1', tag:'prehispanico', emoji:'🗿', txt:'Fundación de Tenochtitlan (1325)'},
+      {id:'c2', tag:'virreinato', emoji:'🛶', txt:'Llegada de los españoles (1519) / Conquista'},
+      {id:'c3', tag:'independencia', emoji:'🔔', txt:'Grito de Dolores (1810)'},
+      {id:'c4', tag:'revolucion', emoji:'🎩', txt:'Revolución Mexicana (1910)'}
+    ];
+
+    function renderBank(shuffle=true){
+      bank.innerHTML = '';
+      const arr = shuffle ? [...TL_CARDS].sort(()=>Math.random()-.5) : TL_CARDS;
+      arr.forEach(c=> bank.appendChild(makeTile(c)));
+    }
+
+    function makeTile(c){
+      const el = document.createElement('div');
+      el.className = 'tile'; el.draggable = true; el.id = c.id; el.dataset.tag = c.tag;
+      el.innerHTML = `<span class="emoji">${c.emoji}</span><div>${c.txt}</div>`;
+      el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', c.id); });
+      return el;
+    }
+
+    dropzones.forEach(z=>{
+      z.addEventListener('dragover', e=> e.preventDefault());
+      z.addEventListener('drop', e=>{
+        e.preventDefault(); const id = e.dataTransfer.getData('text/plain');
+        const tile = document.getElementById
